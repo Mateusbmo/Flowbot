@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FlowBot — Automações & Robôs Inteligentes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --orange: #E8630A;
+    --amber: #F5A623;
+    --coral: #D84B2A;
+    --dark: #0D0B09;
+    --dark2: #141210;
+    --dark3: #1C1916;
+    --cream: #FAF7F2;
+    --warm-gray: #9C9189;
+    --border: rgba(232,99,10,0.18);
+    --white: #ffffff;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+  h1, h2, h3, h4 { font-family: 'Fraunces', serif; line-height: 1.1; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 1.25rem 5vw;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(16px);
+    background: rgba(13,11,9,0.7);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { font-family: 'Fraunces', serif; font-size: 1.5rem; font-weight: 900; color: var(--orange); letter-spacing: -0.03em; }
+  .logo span { color: var(--cream); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a { color: var(--warm-gray); text-decoration: none; font-size: .9rem; font-weight: 500; transition: color .3s; }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--orange); color: var(--white);
+    border: none; padding: .6rem 1.4rem; border-radius: 100px;
+    font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: .9rem;
+    cursor: pointer; transition: background .3s, transform .2s;
+  }
+  .nav-cta:hover { background: var(--coral); transform: scale(1.03); }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 10rem 5vw 5rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background: radial-gradient(ellipse 70% 80% at 60% 40%, rgba(232,99,10,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 50% at 20% 80%, rgba(216,75,42,0.10) 0%, transparent 60%);
+  }
+  .hero-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 4rem; align-items: center; position: relative; z-index: 1;
+    max-width: 1200px; margin: 0 auto; width: 100%;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(232,99,10,0.12); border: 1px solid rgba(232,99,10,0.3);
+    color: var(--amber); padding: .4rem 1rem; border-radius: 100px;
+    font-size: .8rem; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1; transform:scale(1)} 50%{opacity:.5; transform:scale(1.4)} }
+  .hero-title { font-size: clamp(2.8rem, 5vw, 4.5rem); font-weight: 900; line-height: 1.0; margin-bottom: 1.5rem; }
+  .hero-title em { font-style: normal; color: var(--orange); }
+  .hero-title .line2 { color: var(--cream); }
+  .hero-sub { font-size: 1.1rem; color: var(--warm-gray); line-height: 1.7; max-width: 480px; margin-bottom: 2.5rem; }
+  .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--orange); color: var(--white); border: none;
+    padding: .85rem 2rem; border-radius: 100px;
+    font-family: 'DM Sans'; font-weight: 600; font-size: 1rem;
+    cursor: pointer; transition: all .3s; text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--coral); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(232,99,10,0.35); }
+  .btn-outline {
+    background: transparent; color: var(--cream);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: .85rem 2rem; border-radius: 100px;
+    font-family: 'DM Sans'; font-weight: 500; font-size: 1rem;
+    cursor: pointer; transition: all .3s; text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--orange); color: var(--orange); }
+  .hero-visual { position: relative; }
+  .hero-img-wrap {
+    border-radius: 20px; overflow: hidden; position: relative;
+    border: 1px solid var(--border);
+  }
+  .hero-img-wrap img { width: 100%; height: 480px; object-fit: cover; display: block; filter: brightness(0.85); }
+  .hero-chip {
+    position: absolute; background: rgba(13,11,9,0.85); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 14px; padding: .8rem 1.2rem;
+    display: flex; align-items: center; gap: .75rem;
+  }
+  .chip-top { top: 1.5rem; right: -2rem; }
+  .chip-bot { bottom: 1.5rem; left: -2rem; }
+  .chip-icon { font-size: 1.4rem; }
+  .chip-label { font-size: .8rem; color: var(--warm-gray); }
+  .chip-val { font-size: 1rem; font-weight: 600; color: var(--white); }
+  .hero-stats { display: flex; gap: 3rem; margin-top: 2rem; }
+  .stat-num { font-family: 'Fraunces', serif; font-size: 2.2rem; font-weight: 900; color: var(--orange); }
+  .stat-lab { font-size: .8rem; color: var(--warm-gray); margin-top: .25rem; }
+
+  /* ─── MARQUEE ─── */
+  .marquee-wrap {
+    overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 1.2rem 0; background: var(--dark2);
+  }
+  .marquee-track { display: flex; gap: 3rem; white-space: nowrap; animation: marquee 30s linear infinite; }
+  .marquee-track:hover { animation-play-state: paused; }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .marquee-item { display: flex; align-items: center; gap: .75rem; font-size: .85rem; color: var(--warm-gray); font-weight: 500; }
+  .marquee-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); flex-shrink: 0; }
+
+  /* ─── SECTION BASE ─── */
+  section { padding: 7rem 5vw; }
+  .section-max { max-width: 1200px; margin: 0 auto; }
+  .section-tag {
+    font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--orange); margin-bottom: 1rem;
+  }
+  .section-title { font-size: clamp(2rem, 3.5vw, 3rem); font-weight: 700; line-height: 1.15; margin-bottom: 1.5rem; }
+  .section-sub { font-size: 1.05rem; color: var(--warm-gray); line-height: 1.7; max-width: 560px; }
+
+  /* ─── SERVICES ─── */
+  #services { background: var(--dark2); }
+  .services-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; }
+  .services-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+  .svc-card {
+    background: var(--dark3); border: 1px solid var(--border); border-radius: 20px;
+    padding: 2rem; position: relative; overflow: hidden;
+    transition: transform .3s, border-color .3s;
+    cursor: default;
+  }
+  .svc-card:hover { transform: translateY(-6px); border-color: rgba(232,99,10,0.5); }
+  .svc-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 20%, rgba(232,99,10,0.08) 0%, transparent 60%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .svc-card:hover::before { opacity: 1; }
+  .svc-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: rgba(232,99,10,0.12); border: 1px solid rgba(232,99,10,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 1.5rem;
+  }
+  .svc-title { font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 700; margin-bottom: .75rem; }
+  .svc-desc { font-size: .9rem; color: var(--warm-gray); line-height: 1.7; }
+  .svc-tag {
+    display: inline-block; margin-top: 1.25rem;
+    background: rgba(232,99,10,0.1); color: var(--orange);
+    font-size: .75rem; font-weight: 600; padding: .3rem .8rem; border-radius: 100px;
+  }
+  .svc-card.featured { grid-column: span 2; }
+  .svc-card.featured .svc-img {
+    margin: -2rem -2rem 1.5rem; height: 200px; overflow: hidden;
+  }
+  .svc-card.featured .svc-img img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.7); }
+
+  /* ─── CLIPS FEATURE ─── */
+  #clips { background: var(--dark); }
+  .clips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .clips-label {
+    display: inline-flex; align-items: center; gap: .5rem;
+    background: rgba(216,75,42,0.1); border: 1px solid rgba(216,75,42,0.25);
+    color: var(--coral); padding: .35rem .9rem; border-radius: 100px;
+    font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+    margin-bottom: 1.5rem;
+  }
+  .clips-title { font-size: clamp(2rem, 3vw, 2.8rem); font-weight: 900; margin-bottom: 1.5rem; }
+  .clips-title em { font-style: normal; color: var(--coral); }
+  .clips-desc { color: var(--warm-gray); line-height: 1.8; margin-bottom: 2rem; font-size: 1rem; }
+  .clips-features { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 2.5rem; }
+  .clips-feature {
+    display: flex; gap: 1rem; align-items: flex-start;
+    padding: 1rem 1.2rem; background: var(--dark3); border: 1px solid var(--border); border-radius: 14px;
+    transition: border-color .3s;
+  }
+  .clips-feature:hover { border-color: rgba(216,75,42,0.4); }
+  .cf-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); flex-shrink: 0; margin-top: .35rem; }
+  .cf-text strong { display: block; font-size: .95rem; font-weight: 600; margin-bottom: .2rem; }
+  .cf-text span { font-size: .85rem; color: var(--warm-gray); }
+  .clips-visual { position: relative; }
+  .clips-phone-wrap {
+    border-radius: 24px; overflow: hidden; border: 1px solid var(--border);
+    position: relative; box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+  }
+  .clips-phone-wrap img { width: 100%; display: block; filter: brightness(0.8); }
+  .overlay-badge {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    background: rgba(13,11,9,0.88); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.5rem;
+    display: flex; align-items: center; gap: 1rem; white-space: nowrap;
+  }
+  .ov-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--coral); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+  .ov-label { font-size: .75rem; color: var(--warm-gray); }
+  .ov-val { font-size: .95rem; font-weight: 600; }
+
+  /* ─── WHATSAPP ─── */
+  #whatsapp { background: var(--dark2); }
+  .wa-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .wa-visual-wrap { border-radius: 24px; overflow: hidden; position: relative; }
+  .wa-visual-wrap img { width: 100%; height: 500px; object-fit: cover; filter: brightness(0.75); display: block; }
+  .wa-float {
+    position: absolute; top: 2rem; right: -1.5rem;
+    background: var(--dark3); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.25rem;
+    min-width: 200px;
+  }
+  .wa-bubble {
+    background: rgba(232,99,10,0.15); border-radius: 12px 12px 12px 0;
+    padding: .6rem .9rem; font-size: .8rem; color: var(--cream); margin-bottom: .5rem; max-width: 160px;
+  }
+  .wa-bubble.right { background: rgba(255,255,255,0.08); margin-left: auto; border-radius: 12px 12px 0 12px; }
+  .wa-label { font-size: .7rem; color: var(--warm-gray); text-align: right; margin-top: .5rem; }
+  .wa-title { font-size: clamp(2rem, 3vw, 2.8rem); font-weight: 900; margin-bottom: 1.5rem; }
+  .wa-title em { font-style: normal; color: var(--amber); }
+  .wa-desc { color: var(--warm-gray); line-height: 1.8; margin-bottom: 2rem; }
+  .wa-list { list-style: none; display: flex; flex-direction: column; gap: .75rem; margin-bottom: 2rem; }
+  .wa-list li { display: flex; align-items: center; gap: .75rem; font-size: .95rem; color: var(--cream); }
+  .wa-check {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: rgba(245,166,35,0.15); border: 1px solid rgba(245,166,35,0.3);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    font-size: .75rem; color: var(--amber);
+  }
+
+  /* ─── PROCESS ─── */
+  #process { background: var(--dark); }
+  .process-title { text-align: center; margin-bottom: 4rem; }
+  .process-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 1.5rem; position: relative; }
+  .process-steps::before {
+    content: ''; position: absolute; top: 2.5rem; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), var(--orange), var(--border), transparent);
+  }
+  .step-card { text-align: center; padding: 2rem 1.5rem; }
+  .step-num {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: rgba(232,99,10,0.12); border: 1px solid rgba(232,99,10,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif; font-size: 1.2rem; font-weight: 900; color: var(--orange);
+    margin: 0 auto 1.5rem;
+  }
+  .step-title { font-size: 1.05rem; font-weight: 600; margin-bottom: .6rem; }
+  .step-desc { font-size: .85rem; color: var(--warm-gray); line-height: 1.6; }
+
+  /* ─── TESTIMONIALS ─── */
+  #testimonials { background: var(--dark2); }
+  .testi-head { text-align: center; margin-bottom: 3.5rem; }
+  .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+  .testi-card {
+    background: var(--dark3); border: 1px solid var(--border); border-radius: 20px; padding: 1.75rem;
+    display: flex; flex-direction: column; gap: 1.25rem;
+  }
+  .testi-stars { color: var(--amber); letter-spacing: .1em; font-size: .9rem; }
+  .testi-quote { font-size: .95rem; color: var(--cream); line-height: 1.7; }
+  .testi-author { display: flex; align-items: center; gap: .75rem; margin-top: auto; }
+  .testi-ava {
+    width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+    border: 2px solid var(--border);
+  }
+  .testi-ava img { width: 100%; height: 100%; object-fit: cover; }
+  .testi-name { font-weight: 600; font-size: .9rem; }
+  .testi-role { font-size: .8rem; color: var(--warm-gray); }
+
+  /* ─── CTA ─── */
+  #cta {
+    background: var(--dark);
+    padding: 7rem 5vw;
+  }
+  .cta-box {
+    max-width: 1200px; margin: 0 auto;
+    background: var(--dark3); border: 1px solid var(--border); border-radius: 28px;
+    padding: 5rem 4rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .cta-box::before {
+    content: ''; position: absolute;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,99,10,0.12) 0%, transparent 70%);
+    right: -150px; top: -200px; pointer-events: none;
+  }
+  .cta-title { font-size: clamp(2rem, 3vw, 3rem); font-weight: 900; margin-bottom: 1.2rem; }
+  .cta-title em { color: var(--orange); font-style: normal; }
+  .cta-desc { color: var(--warm-gray); line-height: 1.7; font-size: 1rem; margin-bottom: 2rem; }
+  .cta-form { display: flex; flex-direction: column; gap: 1rem; position: relative; z-index: 1; }
+  .cta-form input, .cta-form select {
+    background: var(--dark); border: 1px solid var(--border);
+    color: var(--white); padding: .85rem 1.2rem; border-radius: 12px;
+    font-family: 'DM Sans'; font-size: .95rem; outline: none;
+    transition: border-color .3s;
+  }
+  .cta-form input:focus, .cta-form select:focus { border-color: var(--orange); }
+  .cta-form input::placeholder { color: var(--warm-gray); }
+  .cta-form select { appearance: none; cursor: pointer; color: var(--warm-gray); }
+  .cta-form option { background: var(--dark); }
+  .cta-submit {
+    background: var(--orange); color: var(--white); border: none;
+    padding: .95rem; border-radius: 12px; font-family: 'DM Sans';
+    font-weight: 600; font-size: 1rem; cursor: pointer; transition: all .3s;
+  }
+  .cta-submit:hover { background: var(--coral); transform: translateY(-2px); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border); padding: 3rem 5vw;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--dark2);
+  }
+  .footer-logo { font-family: 'Fraunces', serif; font-size: 1.3rem; font-weight: 900; color: var(--orange); }
+  .footer-logo span { color: var(--warm-gray); }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a { color: var(--warm-gray); text-decoration: none; font-size: .85rem; transition: color .3s; }
+  .footer-links a:hover { color: var(--orange); }
+  .footer-copy { font-size: .8rem; color: var(--warm-gray); }
+
+  /* ─── ANIMATIONS ─── */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .1s; }
+  .reveal-delay-2 { transition-delay: .2s; }
+  .reveal-delay-3 { transition-delay: .3s; }
+  .reveal-delay-4 { transition-delay: .4s; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Flow<span>Bot</span></div>
+  <ul class="nav-links">
+    <li><a href="#services">Serviços</a></li>
+    <li><a href="#clips">Clipes & Lives</a></li>
+    <li><a href="#whatsapp">WhatsApp</a></li>
+    <li><a href="#process">Como funciona</a></li>
+  </ul>
+  <button class="nav-cta" id="nav-cta-btn">Fale conosco</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid">
+    <div class="hero-content">
+      <div class="hero-badge"><span class="badge-dot"></span> Automação com inteligência</div>
+      <h1 class="hero-title">
+        Robôs que<br>
+        <em>trabalham</em><br>
+        <span class="line2">por você.</span>
+      </h1>
+      <p class="hero-sub">Criamos automações, robôs inteligentes e APIs para WhatsApp — e também robôs que cortam clipes de lives e streams automaticamente.</p>
+      <div class="hero-actions">
+        <a href="https://wa.me/5527981179945?text=Olá!%20Vim%20pelo%20site%20e%20gostaria%20de%20saber%20mais%20sobre%20automações." class="btn-primary" target="_blank">Quero automação →</a>
+        <a href="#services" class="btn-outline">Ver serviços</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">200+</div>
+          <div class="stat-lab">Robôs entregues</div>
+        </div>
+        <div>
+          <div class="stat-num">98%</div>
+          <div class="stat-lab">Satisfação</div>
+        </div>
+        <div>
+          <div class="stat-num">24h</div>
+          <div class="stat-lab">Suporte ativo</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-img-wrap">
+        <img src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=800&q=80" alt="Automação e fluxo de trabalho"/>
+        <div class="hero-chip chip-top">
+          <span class="chip-icon">⚡</span>
+          <div><div class="chip-label">Automações ativas</div><div class="chip-val">1.247 hoje</div></div>
+        </div>
+        <div class="hero-chip chip-bot">
+          <span class="chip-icon">🎬</span>
+          <div><div class="chip-label">Clipes gerados</div><div class="chip-val">89 esta hora</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span class="marquee-dot"></span> Automação de processos</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Robôs para WhatsApp</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Corte automático de lives</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Clipes de streams</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> API personalizada</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Integração com CRM</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Suporte 24/7</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Automação de processos</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Robôs para WhatsApp</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Corte automático de lives</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Clipes de streams</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> API personalizada</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Integração com CRM</div>
+    <div class="marquee-item"><span class="marquee-dot"></span> Suporte 24/7</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-max">
+    <div class="services-head reveal">
+      <div>
+        <div class="section-tag">Nossos serviços</div>
+        <h2 class="section-title">Tudo que você precisa<br>em um só lugar</h2>
+      </div>
+      <p class="section-sub">Desde robôs de atendimento até automações de produção de conteúdo.</p>
+    </div>
+    <div class="services-grid">
+      <div class="svc-card featured reveal">
+        <div class="svc-img">
+          <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=900&q=80" alt="Automação de fluxo"/>
+        </div>
+        <div class="svc-icon">⚙️</div>
+        <div class="svc-title">Automação de Processos</div>
+        <p class="svc-desc">Identificamos tarefas repetitivas no seu negócio e criamos fluxos automáticos que economizam horas por dia. Integração com qualquer sistema.</p>
+        <span class="svc-tag">Mais popular</span>
+      </div>
+      <div class="svc-card reveal reveal-delay-1">
+        <div class="svc-icon">📱</div>
+        <div class="svc-title">API para WhatsApp</div>
+        <p class="svc-desc">Conecte o WhatsApp ao seu negócio com APIs robustas. Envio em massa, chatbots, atendimento automatizado e muito mais.</p>
+        <span class="svc-tag">Alta demanda</span>
+      </div>
+      <div class="svc-card reveal reveal-delay-2">
+        <div class="svc-icon">🎬</div>
+        <div class="svc-title">Robô de Clipes & Lives</div>
+        <p class="svc-desc">Robô que assiste suas lives e streams e corta automaticamente os melhores momentos para reels, shorts e TikToks.</p>
+        <span class="svc-tag">Novo</span>
+      </div>
+      <div class="svc-card reveal reveal-delay-3">
+        <div class="svc-icon">🤖</div>
+        <div class="svc-title">Chatbots Inteligentes</div>
+        <p class="svc-desc">Robôs de atendimento com IA que entendem contexto, resolvem dúvidas e convertem clientes sem intervenção humana.</p>
+        <span class="svc-tag">IA avançada</span>
+      </div>
+      <div class="svc-card reveal reveal-delay-4">
+        <div class="svc-icon">🔗</div>
+        <div class="svc-title">Integrações & APIs</div>
+        <p class="svc-desc">Criamos APIs e webhooks para conectar seus sistemas, lojas, ERPs e qualquer plataforma que você utilize.</p>
+        <span class="svc-tag">Flexível</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLIPS FEATURE -->
+<section id="clips">
+  <div class="section-max">
+    <div class="clips-grid">
+      <div class="reveal">
+        <div class="clips-label">🎬 Destaque</div>
+        <h2 class="clips-title">Seu robô que<br>assiste e <em>corta</em><br>suas lives</h2>
+        <p class="clips-desc">Chega de perder os melhores momentos das suas lives, streams ou podcasts gravados. Nosso robô monitora em tempo real e cria clipes prontos para postar.</p>
+        <div class="clips-features">
+          <div class="clips-feature">
+            <div class="cf-dot"></div>
+            <div class="cf-text">
+              <strong>Detecção de momentos de pico</strong>
+              <span>O robô identifica picos de engajamento, reações e momentos virais automaticamente.</span>
+            </div>
+          </div>
+          <div class="clips-feature">
+            <div class="cf-dot"></div>
+            <div class="cf-text">
+              <strong>Exportação para múltiplos formatos</strong>
+              <span>Gera clipes em formato 9:16, 16:9 e 1:1 para Reels, Shorts, TikTok e Stories.</span>
+            </div>
+          </div>
+          <div class="clips-feature">
+            <div class="cf-dot"></div>
+            <div class="cf-text">
+              <strong>Transcrição e legendas automáticas</strong>
+              <span>Adiciona legendas automáticas em português, inglês e espanhol nos clipes.</span>
+            </div>
+          </div>
+          <div class="clips-feature">
+            <div class="cf-dot"></div>
+            <div class="cf-text">
+              <strong>Funciona com Twitch, YouTube e mais</strong>
+              <span>Integra com as principais plataformas de streaming sem configuração complexa.</span>
+            </div>
+          </div>
+        </div>
+        <a href="https://wa.me/5527981179945?text=Olá!%20Tenho%20interesse%20no%20robô%20de%20clipes%20e%20lives." class="btn-primary" target="_blank">Quero esse robô →</a>
+      </div>
+      <div class="clips-visual reveal reveal-delay-2">
+        <div class="clips-phone-wrap">
+          <img src="https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?w=700&q=80" alt="Stream de vídeo ao vivo"/>
+          <div class="overlay-badge">
+            <div class="ov-icon">✂️</div>
+            <div>
+              <div class="ov-label">Clipe gerado agora</div>
+              <div class="ov-val">Momento viral detectado</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHATSAPP -->
+<section id="whatsapp">
+  <div class="section-max">
+    <div class="wa-grid">
+      <div class="wa-visual-wrap reveal">
+        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=700&q=80" alt="Atendimento via WhatsApp"/>
+        <div class="wa-float">
+          <div class="wa-bubble">Olá! Como posso te ajudar? 🙂</div>
+          <div class="wa-bubble right">Quero saber sobre planos</div>
+          <div class="wa-bubble">Claro! Temos 3 opções ideais pra você...</div>
+          <div class="wa-label">Respondido em 0.4s ⚡</div>
+        </div>
+      </div>
+      <div class="reveal reveal-delay-1">
+        <div class="section-tag">API para WhatsApp</div>
+        <h2 class="wa-title">Automatize seu<br><em>atendimento</em><br>no WhatsApp</h2>
+        <p class="wa-desc">Robôs inteligentes que atendem, qualificam e convertem leads no WhatsApp — 24 horas por dia, 7 dias por semana, sem intervenção humana.</p>
+        <ul class="wa-list">
+          <li><span class="wa-check">✓</span>Chatbot com IA generativa e contexto real</li>
+          <li><span class="wa-check">✓</span>Disparo em massa com personalização</li>
+          <li><span class="wa-check">✓</span>Integração com CRM e funil de vendas</li>
+          <li><span class="wa-check">✓</span>Relatórios de conversas e conversões</li>
+          <li><span class="wa-check">✓</span>Multi-atendimento com fila inteligente</li>
+          <li><span class="wa-check">✓</span>API REST para integração com seu sistema</li>
+        </ul>
+        <a href="https://wa.me/5527981179945?text=Olá!%20Tenho%20interesse%20na%20API%20para%20WhatsApp." class="btn-primary" target="_blank">Ver demonstração →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-max">
+    <div class="process-title reveal">
+      <div class="section-tag">Como funciona</div>
+      <h2 class="section-title">Do briefing ao robô em produção</h2>
+    </div>
+    <div class="process-steps">
+      <div class="step-card reveal reveal-delay-1">
+        <div class="step-num">01</div>
+        <div class="step-title">Diagnóstico</div>
+        <p class="step-desc">Analisamos seu processo e identificamos onde a automação gera mais valor.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-2">
+        <div class="step-num">02</div>
+        <div class="step-title">Proposta</div>
+        <p class="step-desc">Entregamos escopo detalhado com tecnologias, prazo e investimento.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-3">
+        <div class="step-num">03</div>
+        <div class="step-title">Desenvolvimento</div>
+        <p class="step-desc">Construímos o robô com sprints curtos e entregas incrementais para você testar.</p>
+      </div>
+      <div class="step-card reveal reveal-delay-4">
+        <div class="step-num">04</div>
+        <div class="step-title">Operação</div>
+        <p class="step-desc">Implantamos, monitoramos e suportamos com SLA garantido.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-max">
+    <div class="testi-head reveal">
+      <div class="section-tag">Depoimentos</div>
+      <h2 class="section-title">O que nossos clientes dizem</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal reveal-delay-1">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"O robô de clipes mudou minha operação de conteúdo. Antes eu perdia 4 horas por stream editando. Agora recebo os clipes prontos automaticamente."</p>
+        <div class="testi-author">
+          <div class="testi-ava"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&q=80" alt=""/></div>
+          <div><div class="testi-name">Rafael Mendes</div><div class="testi-role">Streamer — 120k seguidores</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-delay-2">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"A API de WhatsApp deles é outra coisa. Integramos com nosso CRM em 2 dias e hoje fechamos 40% mais contratos pelo canal."</p>
+        <div class="testi-author">
+          <div class="testi-ava"><img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&q=80" alt=""/></div>
+          <div><div class="testi-name">Camila Torres</div><div class="testi-role">Diretora Comercial — B2B</div></div>
+        </div>
+      </div>
+      <div class="testi-card reveal reveal-delay-3">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Automatizamos 80% do nosso processo de onboarding de clientes. Economizamos 30 horas semanais da equipe. Valeu cada centavo."</p>
+        <div class="testi-author">
+          <div class="testi-ava"><img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&q=80" alt=""/></div>
+          <div><div class="testi-name">Bruno Figueiredo</div><div class="testi-role">CEO — Fintech</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-box reveal">
+    <div>
+      <h2 class="cta-title">Pronto para<br>automatizar com <em>inteligência?</em></h2>
+      <p class="cta-desc">Conte o que você precisa. Nossa equipe analisa e te responde em até 24h com uma proposta personalizada sem compromisso.</p>
+      <div class="hero-stats">
+        <div><div class="stat-num">48h</div><div class="stat-lab">Resposta média</div></div>
+        <div><div class="stat-num">0</div><div class="stat-lab">Taxa de análise</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="cta-form">
+        <input type="text" placeholder="Seu nome"/>
+        <input type="email" placeholder="Seu e-mail"/>
+        <input type="tel" placeholder="WhatsApp (opcional)"/>
+        <select>
+          <option value="" disabled selected>Qual serviço te interessa?</option>
+          <option>Robô de clipes e lives</option>
+          <option>API para WhatsApp</option>
+          <option>Automação de processos</option>
+          <option>Chatbot inteligente</option>
+          <option>Integração & APIs</option>
+          <option>Outro / Ainda não sei</option>
+        </select>
+        <button class="cta-submit">Solicitar proposta gratuita →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Flow<span>Bot</span></div>
+  <div class="footer-links">
+    <a href="#services">Serviços</a>
+    <a href="#clips">Clipes</a>
+    <a href="#whatsapp">WhatsApp</a>
+    <a href="#process">Processo</a>
+    <a href="#cta">Contato</a>
+  </div>
+  <div class="footer-copy">© 2025 FlowBot. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+const WA_NUMBER = '5527981179945';
+
+document.querySelector('.cta-submit').addEventListener('click', function(e){
+  e.preventDefault();
+  const nome = document.querySelectorAll('.cta-form input')[0].value.trim();
+  const servico = document.querySelector('.cta-form select').value;
+  let msg = 'Olá! Vim pelo site e gostaria de saber mais sobre os serviços da FlowBot.';
+  if (nome) msg = `Olá! Meu nome é ${nome} e vim pelo site. Gostaria de saber mais sobre os serviços da FlowBot.`;
+  if (servico) msg += ` Tenho interesse em: *${servico}*.`;
+  const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+  window.open(url, '_blank');
+});
+
+document.querySelector('#nav-cta-btn').addEventListener('click', function(){
+  const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Olá! Vim pelo site e gostaria de saber mais sobre os serviços da FlowBot.')}`;
+  window.open(url, '_blank');
+});
+</script>
+</body>
+</html>
